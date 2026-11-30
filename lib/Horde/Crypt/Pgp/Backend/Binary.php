@@ -836,6 +836,14 @@ class Horde_Crypt_Pgp_Backend_Binary extends Horde_Crypt_Pgp_Backend
                 return '--keyring ' . $this->_publicKeyring;
 
             case 'private':
+                /* GnuPG 2.1+ ignores --secret-keyring and warns that it is
+                 * obsolete. Secret keys live in the main keyring there.
+                 *
+                 * @todo Drop support for GnuPG < 2.1 and remove this branch
+                 *       in FRAMEWORK_7_0. */
+                if ($this->_gnupg21) {
+                    return '';
+                }
                 if (empty($this->_privateKeyring)) {
                     $this->_privateKeyring = $this->_createTempFile('horde-pgp');
                 }
@@ -895,12 +903,22 @@ class Horde_Crypt_Pgp_Backend_Binary extends Horde_Crypt_Pgp_Backend
      */
     protected function _ensureResult($result)
     {
-        if (!empty($result->stderr)) {
+        /* Warnings and notes (e.g. obsolete options) are not failures. */
+        $stderr = preg_replace(
+            '/^gpg: (?:WARNING|Note):.*(?:\R|\z)/mi',
+            '',
+            (string)$result->stderr
+        );
+        $failed = preg_match(
+            '/^\[GNUPG:\] (?:ERROR|FAILURE|DECRYPTION_FAILED|NO_SECKEY|BADSIG)\b/m',
+            (string)$result->status
+        );
+        if (trim($stderr) !== '' || $failed) {
             throw new Horde_Crypt_Exception(
                 preg_replace(
-                    ['/^gpg: /', '/\n/'],
+                    ['/^gpg: /m', '/\n/'],
                     ['', '. '],
-                    $result->stderr
+                    trim($stderr !== '' ? $stderr : (string)$result->stderr)
                 )
             );
         }

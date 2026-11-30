@@ -789,7 +789,6 @@ Version: GnuPG %s
 
     public function testMdcCorrect($pgp)
     {
-        $this->expectException('Horde_Crypt_Exception');
         $this->_testMdc($pgp, 'correct');
     }
 
@@ -798,7 +797,6 @@ Version: GnuPG %s
 
     public function testMdcCorrectWithoutCrc($pgp)
     {
-        $this->expectException('Horde_Crypt_Exception');
         $this->_testMdc($pgp, 'correct-withoutcrc');
     }
 
