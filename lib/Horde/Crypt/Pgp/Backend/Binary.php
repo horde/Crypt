@@ -907,18 +907,18 @@ class Horde_Crypt_Pgp_Backend_Binary extends Horde_Crypt_Pgp_Backend
         $stderr = preg_replace(
             '/^gpg: (?:WARNING|Note):.*(?:\R|\z)/mi',
             '',
-            (string)$result->stderr
+            (string) $result->stderr
         );
         $failed = preg_match(
             '/^\[GNUPG:\] (?:ERROR|FAILURE|DECRYPTION_FAILED|NO_SECKEY|BADSIG)\b/m',
-            (string)$result->status
+            (string) $result->status
         );
         if (trim($stderr) !== '' || $failed) {
             throw new Horde_Crypt_Exception(
                 preg_replace(
                     ['/^gpg: /m', '/\n/'],
                     ['', '. '],
-                    trim($stderr !== '' ? $stderr : (string)$result->stderr)
+                    trim($stderr !== '' ? $stderr : (string) $result->stderr)
                 )
             );
         }
